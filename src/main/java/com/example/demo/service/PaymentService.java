@@ -4,14 +4,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.dto.PaymentRequest;
 import com.example.demo.dto.PaymentResponse;
 import com.example.demo.exception.PaymentNotFoundException;
 import com.example.demo.model.Payment;
 import com.example.demo.repository.PaymentRepository;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -57,6 +59,11 @@ public class PaymentService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PaymentResponse> getAllPaymentsPaged(Pageable pageable) {
+        return paymentRepository.findAll(pageable).map(this::toResponse);
     }
 
     public PaymentResponse updetePayment(PaymentRequest request, String id) {
